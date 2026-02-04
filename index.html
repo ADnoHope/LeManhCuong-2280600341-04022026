@@ -144,9 +144,10 @@
                                     required min="0" step="0.01">
                             </div>
                             <div class="col-6">
-                                <label class="form-label small text-secondary fw-bold">CATEGORY ID</label>
-                                <input type="number" class="form-control bg-dark-subtle border-0" id="createCategoryId"
-                                    required value="1">
+                                <label class="form-label small text-secondary fw-bold">CATEGORY</label>
+                                <select class="form-select bg-dark-subtle border-0" id="createCategoryId" required>
+                                    <option value="" selected disabled>Loading...</option>
+                                </select>
                             </div>
                         </div>
                         <div class="mb-3">
@@ -158,11 +159,6 @@
                             <label class="form-label small text-secondary fw-bold">IMAGE URL</label>
                             <input type="url" class="form-control bg-dark-subtle border-0" id="createImage"
                                 placeholder="https://..." required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label small text-secondary fw-bold">SET EDIT PASSWORD</label>
-                            <input type="password" class="form-control bg-dark-subtle border-0" id="createPassword"
-                                placeholder="Optional: Require pass to edit" autocomplete="new-password">
                         </div>
                     </form>
                 </div>
@@ -197,25 +193,6 @@
                                 <p class="small text-muted mb-0">ID: <span id="detailId">#</span></p>
                             </div>
 
-                            <!-- Password Challenge (Hidden by default) -->
-                            <div id="passwordChallenge" class="d-none mb-3 animate-fade-in">
-                                <div class="alert alert-dark border-secondary d-flex flex-column gap-2 mb-0">
-                                    <div class="small fw-bold text-white"><i
-                                            class="bi bi-lock-fill text-warning me-2"></i>Content Locked</div>
-                                    <p class="small text-secondary mb-0">Enter the password created with this product to
-                                        edit.</p>
-                                    <div class="input-group input-group-sm">
-                                        <input type="password" id="challengeInput"
-                                            class="form-control bg-dark text-white border-secondary"
-                                            placeholder="Password">
-                                        <button class="btn btn-warning" type="button"
-                                            onclick="verifyPassword()">Unlock</button>
-                                    </div>
-                                    <div id="challengeError" class="text-danger small fw-bold d-none">Incorrect
-                                        password!</div>
-                                </div>
-                            </div>
-
                             <!-- Edit Form (Hidden by default) -->
                             <form id="editForm" class="d-none">
                                 <input type="hidden" id="editId">
@@ -245,7 +222,7 @@
                             <button type="button" class="btn btn-outline-danger d-none" id="cancelEditBtn"
                                 onclick="toggleEditMode(false)">Cancel</button>
                             <button type="button" class="btn btn-outline-warning" id="editBtn"
-                                onclick="checkPasswordRequirement()">Edit</button>
+                                onclick="toggleEditMode(true)">Edit</button>
                             <button type="button" class="btn btn-success d-none" id="saveBtn"
                                 onclick="updateProduct()">Save Changes</button>
                         </div>

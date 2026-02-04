@@ -28,6 +28,7 @@ function showToast(message, isError = false) {
 // Initial Load
 document.addEventListener('DOMContentLoaded', () => {
     fetchProducts();
+    fetchCategories();
 
     // Event Listeners
     searchInput.addEventListener('input', handleSearch);
@@ -58,6 +59,25 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 });
+
+// Fetch Categories for Dropdown
+async function fetchCategories() {
+    try {
+        const response = await fetch('https://api.escuelajs.co/api/v1/categories');
+        const categories = await response.json();
+        const select = document.getElementById('createCategoryId');
+
+        select.innerHTML = '<option value="" selected disabled>Select Category</option>';
+        categories.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat.id;
+            option.textContent = cat.name;
+            select.appendChild(option);
+        });
+    } catch (error) {
+        console.error('Failed to load categories', error);
+    }
+}
 
 // Fetch Data
 async function fetchProducts() {
@@ -267,7 +287,6 @@ async function createNewProduct() {
     const description = document.getElementById('createDescription').value;
     const categoryId = document.getElementById('createCategoryId').value;
     const image = document.getElementById('createImage').value;
-    const password = document.getElementById('createPassword').value;
 
     if (!title || !price || !description || !categoryId || !image) {
         showToast('Please fill all fields', true);
@@ -293,13 +312,6 @@ async function createNewProduct() {
 
         if (response.ok) {
             const created = await response.json();
-
-            // Save password if provided
-            if (password) {
-                const passwords = JSON.parse(localStorage.getItem('dashboard_passwords') || '{}');
-                passwords[created.id] = password;
-                localStorage.setItem('dashboard_passwords', JSON.stringify(passwords));
-            }
 
             allProducts.unshift(created); // Add to local state (fake persistence)
             handleSearch({ target: { value: searchInput.value } }); // Refresh view
@@ -359,40 +371,10 @@ function openDetailModal(id) {
     document.getElementById('editImage').value = img;
 
     // Reset View State
-    document.getElementById('passwordChallenge').classList.add('d-none'); // Hide challenge
-    document.getElementById('challengeInput').value = '';
-    document.getElementById('challengeError').classList.add('d-none');
-
     toggleEditMode(false);
 
     const modal = new bootstrap.Modal(document.getElementById('productDetailModal'));
     modal.show();
-}
-
-function checkPasswordRequirement() {
-    const passwords = JSON.parse(localStorage.getItem('dashboard_passwords') || '{}');
-    if (passwords[currentDetailId]) {
-        // Has password -> Show challenge
-        document.getElementById('viewMode').classList.add('d-none');
-        document.getElementById('editBtn').classList.add('d-none');
-        document.getElementById('passwordChallenge').classList.remove('d-none');
-    } else {
-        // No password -> Go straight to edit
-        toggleEditMode(true);
-    }
-}
-
-function verifyPassword() {
-    const input = document.getElementById('challengeInput').value;
-    const passwords = JSON.parse(localStorage.getItem('dashboard_passwords') || '{}');
-    const correct = passwords[currentDetailId];
-
-    if (input === correct) {
-        document.getElementById('passwordChallenge').classList.add('d-none');
-        toggleEditMode(true);
-    } else {
-        document.getElementById('challengeError').classList.remove('d-none');
-    }
 }
 
 function toggleEditMode(isEdit) {
